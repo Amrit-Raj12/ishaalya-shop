@@ -1,3 +1,4 @@
+
 import {
   ProductCard,
   type ProductCardData,
@@ -5,9 +6,13 @@ import {
 
 type ProductGridProps = {
   products: ProductCardData[];
+  variant?: "default" | "catalog";
 };
 
-export function ProductGrid({ products }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  variant = "default",
+}: ProductGridProps) {
   if (products.length === 0) {
     return (
       <p className="py-12 text-center text-on-surface-variant">
@@ -16,10 +21,18 @@ export function ProductGrid({ products }: ProductGridProps) {
     );
   }
 
+  const gridClassName =
+    variant === "catalog"
+      ? "grid grid-cols-1 gap-space-lg sm:grid-cols-2 xl:grid-cols-3"
+      : "grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-4";
+
   return (
-    <div className="grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-4">
+    <div className={gridClassName}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard
+          key={product.id}
+          product={product}
+        />
       ))}
     </div>
   );
