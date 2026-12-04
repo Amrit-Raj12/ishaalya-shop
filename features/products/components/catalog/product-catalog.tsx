@@ -21,12 +21,24 @@ import { CatalogSkeleton } from "./catalog-skeleton"
 
 import { RouteError } from "@/components/feedback/route-error"
 
+import { useRouter } from "next/navigation"
+
+import { ROUTES, dynamicRoutes } from "@/lib/navigation/routes"
+
+import {
+  createProductCatalogUrl,
+  DEFAULT_PRODUCT_SEARCH_PARAMS,
+  type ProductSearchParams,
+} from "@/lib/navigation/product-search-params"
+
 interface ProductCatalogProps {
   categorySlug?: string
 }
 
 export function ProductCatalog({ categorySlug }: ProductCatalogProps) {
   const [filtersOpen, setFiltersOpen] = useState(false)
+
+  const router = useRouter()
 
   const { filters, updateFilters, setPage, resetFilters } = useProductFilters()
 
@@ -40,6 +52,50 @@ export function ProductCatalog({ categorySlug }: ProductCatalogProps) {
     }),
     [filters, categorySlug],
   )
+
+  function handleFilterChange(updates: Partial<ProductSearchParams>) {
+    // On collection pages, changing the category
+    // should navigate to a different route.
+    if (
+      categorySlug &&
+      Object.prototype.hasOwnProperty.call(updates, "category")
+    ) {
+      const nextCategory = updates.category
+
+      const nextPath = nextCategory
+        ? dynamicRoutes.collection(nextCategory)
+        : ROUTES.PRODUCTS
+
+      const nextFilters: ProductSearchParams = {
+        ...filters,
+        ...updates,
+        category: undefined,
+        page: 1,
+      }
+
+      router.push(createProductCatalogUrl(nextPath, nextFilters))
+
+      return
+    }
+
+    // Normal URL-based filter updates.
+    updateFilters(updates)
+  }
+
+  function handleResetFilters() {
+    if (categorySlug) {
+      router.replace(
+        createProductCatalogUrl(dynamicRoutes.collection(categorySlug), {
+          ...DEFAULT_PRODUCT_SEARCH_PARAMS,
+        }),
+        { scroll: false },
+      )
+
+      return
+    }
+
+    resetFilters()
+  }
 
   const catalog = useMemo(
     () => createProductCatalog(productsQuery.data ?? [], effectiveFilters),
@@ -98,8 +154,8 @@ export function ProductCatalog({ categorySlug }: ProductCatalogProps) {
             key={filterKey}
             categories={categoriesQuery.data ?? []}
             filters={effectiveFilters}
-            onChange={updateFilters}
-            onReset={resetFilters}
+            onChange={handleFilterChange}
+            onReset={handleResetFilters}
           />
 
           {categoriesQuery.isPending && (
@@ -162,7 +218,7 @@ export function ProductCatalog({ categorySlug }: ProductCatalogProps) {
 
               <button
                 type="button"
-                onClick={resetFilters}
+                onClick={handleResetFilters}
                 className="mt-8 bg-primary px-8 py-4 text-xs uppercase tracking-widest text-on-primary"
               >
                 Clear Filters

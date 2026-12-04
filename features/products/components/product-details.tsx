@@ -1,28 +1,23 @@
+"use client"
 
-"use client";
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { isAxiosError } from "axios"
 
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { isAxiosError } from "axios";
+import { useProduct } from "../hooks/use-product"
+import { ProductGallery } from "./product-gallery"
+import { ProductInformation } from "./product-information"
 
-import { useProduct } from "../hooks/use-product";
-import { ProductGallery } from "./product-gallery";
-import { ProductInformation } from "./product-information";
+import { RouteError } from "@/components/feedback/route-error"
 
-import { RouteError } from "@/components/feedback/route-error";
+import { ROUTES, dynamicRoutes } from "@/lib/navigation/routes"
 
 interface ProductDetailsProps {
-  slug: string;
+  slug: string
 }
 
 export function ProductDetails({ slug }: ProductDetailsProps) {
-  const {
-    data: product,
-    isPending,
-    isError,
-    error,
-    refetch,
-  } = useProduct(slug);
+  const { data: product, isPending, isError, error, refetch } = useProduct(slug)
 
   // Loading state
   if (isPending) {
@@ -66,21 +61,16 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
           </div>
         </div>
 
-        <span className="sr-only">
-          Product information is loading.
-        </span>
+        <span className="sr-only">Product information is loading.</span>
       </section>
-    );
+    )
   }
 
   // API error state
   if (isError && !product) {
     // Handle missing product
-    if (
-      isAxiosError(error) &&
-      error.response?.status === 404
-    ) {
-      notFound();
+    if (isAxiosError(error) && error.response?.status === 404) {
+      notFound()
     }
 
     // Handle network errors, server errors,
@@ -90,10 +80,10 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
         title="Unable to unveil this creation"
         description="We couldn't retrieve the product details. Please try again in a moment."
         reset={() => {
-          void refetch();
+          void refetch()
         }}
       />
-    );
+    )
   }
 
   // Product unavailable
@@ -125,11 +115,10 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
           >
             arrow_back
           </span>
-
           Back to Home
         </Link>
       </section>
-    );
+    )
   }
 
   // Product details
@@ -142,40 +131,33 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-space-xs font-label-md text-label-md uppercase tracking-[0.14em] text-on-surface-variant"
           >
-            <Link
-              href="/"
-              className="transition-colors hover:text-primary"
-            >
+            <Link href="/" className="transition-colors hover:text-primary">
               Home
             </Link>
 
-            <span
-              aria-hidden="true"
-              className="font-serif text-secondary/50"
-            >
+            <span aria-hidden="true" className="font-serif text-secondary/50">
               ❖
             </span>
 
             <Link
-              href="/#collection"
+              href={ROUTES.COLLECTIONS}
               className="transition-colors hover:text-primary"
             >
               Collections
             </Link>
 
-            <span
-              aria-hidden="true"
-              className="font-serif text-secondary/50"
-            >
+            <span aria-hidden="true" className="font-serif text-secondary/50">
               ❖
             </span>
 
-            <span>{product.category.name}</span>
-
-            <span
-              aria-hidden="true"
-              className="font-serif text-secondary/50"
+            <Link
+              href={dynamicRoutes.collection(product.category.slug)}
+              className="transition-colors hover:text-primary"
             >
+              {product.category.name}
+            </Link>
+
+            <span aria-hidden="true" className="font-serif text-secondary/50">
               ❖
             </span>
 
@@ -195,7 +177,6 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
               >
                 new_releases
               </span>
-
               New Arrival
             </span>
           )}
@@ -232,5 +213,5 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
         </div>
       </div>
     </div>
-  );
+  )
 }
