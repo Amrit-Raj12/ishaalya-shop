@@ -1,4 +1,4 @@
-import { StorefrontLayout } from "@/components/templates/storefront-layout";
+
 import { HeroSection } from "@/features/home/components/hero-section";
 import { OccasionSection } from "@/features/home/components/occasion-section";
 import { CategorySection } from "@/features/home/components/category-section";
@@ -12,7 +12,6 @@ import { BrandPromiseSection } from "@/features/home/components/brand-promise-se
 
 export default function HomePage() {
   return (
-    <StorefrontLayout>
     <main className="w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">
         <HeroSection />
@@ -27,6 +26,5 @@ export default function HomePage() {
         <BrandPromiseSection />
       </div>
     </main>
-    </StorefrontLayout>
   );
 }
