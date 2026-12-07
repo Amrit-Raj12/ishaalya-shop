@@ -226,7 +226,11 @@ export function ProductCatalog({ categorySlug }: ProductCatalogProps) {
             </div>
           ) : (
             <>
-              <ProductGrid products={productCards} variant="catalog" />
+              <ProductGrid
+                products={productCards}
+                variant="catalog"
+                categorySlug={categorySlug}
+              />
 
               <CatalogPagination
                 currentPage={catalog.currentPage}

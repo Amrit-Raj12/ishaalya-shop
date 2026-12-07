@@ -4,14 +4,18 @@ import {
   type ProductCardData,
 } from "@/components/molecules/product-card";
 
+import { dynamicRoutes } from "@/lib/navigation/routes";
+
 type ProductGridProps = {
   products: ProductCardData[];
   variant?: "default" | "catalog";
+  categorySlug?: string;
 };
 
 export function ProductGrid({
   products,
   variant = "default",
+  categorySlug,
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
@@ -28,12 +32,24 @@ export function ProductGrid({
 
   return (
     <div className={gridClassName}>
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-        />
-      ))}
+      {products.map((product) => {
+        const href =
+          categorySlug &&
+          product.categorySlug === categorySlug
+            ? dynamicRoutes.collectionProduct(
+                categorySlug,
+                product.slug,
+              )
+            : dynamicRoutes.product(product.slug);
+
+        return (
+          <ProductCard
+            key={product.id}
+            product={product}
+            href={href}
+          />
+        );
+      })}
     </div>
   );
 }

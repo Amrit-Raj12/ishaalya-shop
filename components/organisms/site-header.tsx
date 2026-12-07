@@ -1,3 +1,9 @@
+import Link from "next/link";
+import { ROUTES } from "@/lib/navigation/routes";
+import {
+  HeaderSearch,
+} from "@/features/search/components/header-search";
+
 export function SiteHeader() {
   return (
 <header className="fixed top-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(74,14,23,0.06)]">
@@ -30,7 +36,11 @@ export function SiteHeader() {
           </div>
         </div>
         <div className="h-20 max-w-7xl mx-auto px-margin-mobile lg:px-margin flex items-center justify-between relative border-b border-secondary/20">
-          <div className="flex items-center gap-space-md">
+          <Link
+            aria-label="Ishaalya home"
+            className="flex items-center gap-space-md"
+            href={ROUTES.HOME}
+          >
             <img
               alt="ISHAALYA Brand Logo"
               className="h-8 w-auto object-contain"
@@ -44,7 +54,7 @@ export function SiteHeader() {
                 {"Unstitched Atelier"}
               </span>
             </div>
-          </div>
+          </Link>
           <nav className="hidden xl:flex items-center gap-space-lg">
             <a
               aria-current="page"
@@ -79,15 +89,7 @@ export function SiteHeader() {
             </a>
           </nav>
           <div className="flex items-center gap-space-md">
-            <button
-              aria-label="Search Catalogue"
-              className="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {"search"}
-              </span>
-            </button>
+            <HeaderSearch />
             <button
               aria-label="Select Currency"
               className="hidden sm:flex items-center text-on-surface-variant hover:text-primary transition-colors"

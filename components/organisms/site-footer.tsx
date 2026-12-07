@@ -1,15 +1,24 @@
+import Link from "next/link";
+import { ROUTES } from "@/lib/navigation/routes";
+
 export function SiteFooter() {
   return (
 <footer className="w-full bg-surface-container-low border-t border-secondary/20 pt-space-2xl pb-space-xl">
         <div className="max-w-7xl mx-auto px-margin-mobile lg:px-margin">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-2xl">
             <div className="flex flex-col gap-space-sm">
-              <span className="font-headline-sm text-headline-sm font-serif tracking-widest text-primary uppercase">
-                {"ISHAALYA"}
-              </span>
-              <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">
-                {"Unstitched Atelier"}
-              </span>
+              <Link
+                aria-label="Ishaalya home"
+                className="flex flex-col gap-space-sm"
+                href={ROUTES.HOME}
+              >
+                <span className="font-headline-sm text-headline-sm font-serif tracking-widest text-primary uppercase">
+                  {"ISHAALYA"}
+                </span>
+                <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">
+                  {"Unstitched Atelier"}
+                </span>
+              </Link>
               <p className="font-body-sm text-body-sm text-on-surface-variant mt-space-xs leading-relaxed">
                 {
                   "Curating regal handcrafted unstitched textiles, pure zari weaves, and heirloom Indian suit cuts tailored to quiet luxury."

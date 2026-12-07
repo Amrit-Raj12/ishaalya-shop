@@ -1,23 +1,37 @@
-"use client"
 
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { isAxiosError } from "axios"
+"use client";
 
-import { useProduct } from "../hooks/use-product"
-import { ProductGallery } from "./product-gallery"
-import { ProductInformation } from "./product-information"
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isAxiosError } from "axios";
 
-import { RouteError } from "@/components/feedback/route-error"
+import { useProduct } from "../hooks/use-product";
+import { ProductGallery } from "./product-gallery";
+import { ProductInformation } from "./product-information";
 
-import { ROUTES, dynamicRoutes } from "@/lib/navigation/routes"
+import { RouteError } from "@/components/feedback/route-error";
+
+import {
+  ROUTES,
+  dynamicRoutes,
+} from "@/lib/navigation/routes";
 
 interface ProductDetailsProps {
-  slug: string
+  slug: string;
+  categorySlug?: string;
 }
 
-export function ProductDetails({ slug }: ProductDetailsProps) {
-  const { data: product, isPending, isError, error, refetch } = useProduct(slug)
+export function ProductDetails({
+  slug,
+  categorySlug,
+}: ProductDetailsProps) {
+  const {
+    data: product,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useProduct(slug);
 
   // Loading state
   if (isPending) {
@@ -33,12 +47,14 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
           <div className="lg:col-span-7">
             <div className="grid grid-cols-1 gap-space-md md:grid-cols-12">
               <div className="order-2 flex gap-space-sm md:order-1 md:col-span-2 md:flex-col">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-20 w-16 shrink-0 rounded bg-surface-container-high motion-safe:animate-pulse md:h-24 md:w-full"
-                  />
-                ))}
+                {Array.from({ length: 4 }).map(
+                  (_, index) => (
+                    <div
+                      key={index}
+                      className="h-20 w-16 shrink-0 rounded bg-surface-container-high motion-safe:animate-pulse md:h-24 md:w-full"
+                    />
+                  ),
+                )}
               </div>
 
               <div className="order-1 aspect-[3/4] rounded-lg bg-surface-container-high motion-safe:animate-pulse md:order-2 md:col-span-10" />
@@ -61,29 +77,42 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
           </div>
         </div>
 
-        <span className="sr-only">Product information is loading.</span>
+        <span className="sr-only">
+          Product information is loading.
+        </span>
       </section>
-    )
+    );
   }
 
-  // API error state
-  if (isError && !product) {
-    // Handle missing product
-    if (isAxiosError(error) && error.response?.status === 404) {
-      notFound()
-    }
+  // Missing product
+  if (
+    isError &&
+    isAxiosError(error) &&
+    error.response?.status === 404
+  ) {
+    notFound();
+  }
 
-    // Handle network errors, server errors,
-    // and other unexpected API failures
+  // Other API errors
+  if (isError && !product) {
     return (
       <RouteError
         title="Unable to unveil this creation"
         description="We couldn't retrieve the product details. Please try again in a moment."
         reset={() => {
-          void refetch()
+          void refetch();
         }}
       />
-    )
+    );
+  }
+
+  // Validate nested category and product relationship
+  if (
+    categorySlug &&
+    product &&
+    product.category.slug !== categorySlug
+  ) {
+    notFound();
   }
 
   // Product unavailable
@@ -102,11 +131,16 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
         </h1>
 
         <p className="mb-space-lg font-body-md text-body-md text-on-surface-variant">
-          This product is currently unavailable in our collection.
+          This product is currently unavailable in
+          our collection.
         </p>
 
         <Link
-          href="/"
+          href={
+            categorySlug
+              ? dynamicRoutes.collection(categorySlug)
+              : ROUTES.HOME
+          }
           className="inline-flex items-center gap-2 rounded bg-primary px-8 py-3 font-label-md text-label-md uppercase tracking-[0.14em] text-on-primary transition-colors hover:bg-primary-container"
         >
           <span
@@ -115,13 +149,15 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
           >
             arrow_back
           </span>
-          Back to Home
+
+          {categorySlug
+            ? "Back to Collection"
+            : "Back to Home"}
         </Link>
       </section>
-    )
+    );
   }
 
-  // Product details
   return (
     <div className="w-full bg-surface">
       {/* Breadcrumb navigation */}
@@ -131,11 +167,17 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-space-xs font-label-md text-label-md uppercase tracking-[0.14em] text-on-surface-variant"
           >
-            <Link href="/" className="transition-colors hover:text-primary">
+            <Link
+              href={ROUTES.HOME}
+              className="transition-colors hover:text-primary"
+            >
               Home
             </Link>
 
-            <span aria-hidden="true" className="font-serif text-secondary/50">
+            <span
+              aria-hidden="true"
+              className="font-serif text-secondary/50"
+            >
               ❖
             </span>
 
@@ -146,18 +188,26 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
               Collections
             </Link>
 
-            <span aria-hidden="true" className="font-serif text-secondary/50">
+            <span
+              aria-hidden="true"
+              className="font-serif text-secondary/50"
+            >
               ❖
             </span>
 
             <Link
-              href={dynamicRoutes.collection(product.category.slug)}
+              href={dynamicRoutes.collection(
+                product.category.slug,
+              )}
               className="transition-colors hover:text-primary"
             >
               {product.category.name}
             </Link>
 
-            <span aria-hidden="true" className="font-serif text-secondary/50">
+            <span
+              aria-hidden="true"
+              className="font-serif text-secondary/50"
+            >
               ❖
             </span>
 
@@ -177,6 +227,7 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
               >
                 new_releases
               </span>
+
               New Arrival
             </span>
           )}
@@ -213,5 +264,5 @@ export function ProductDetails({ slug }: ProductDetailsProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
