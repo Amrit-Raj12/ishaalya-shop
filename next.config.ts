@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
         hostname: "pub-a5dc40bcb8ca49889a5f35052b897b43.r2.dev",
         pathname: "/dev/**",
       },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "/aida-public/**",
+      },
     ],
 
     formats: ["image/avif", "image/webp"],

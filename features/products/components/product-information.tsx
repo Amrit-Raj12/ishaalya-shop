@@ -258,7 +258,7 @@ export function ProductInformation({
           {product.includes && (
             <div className="col-span-2 border-t border-secondary/15 pt-3">
               <p className="mb-1 text-[10px] uppercase tracking-wider text-secondary">
-                What's Included
+                What&apos;s Included
               </p>
               <p className="leading-6 text-primary">{product.includes}</p>
             </div>

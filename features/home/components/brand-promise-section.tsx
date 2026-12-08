@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export function BrandPromiseSection() {
   return (
 <section className="w-full bg-primary text-surface py-space-3xl">
@@ -5,10 +7,12 @@ export function BrandPromiseSection() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-space-xl pb-space-2xl">
                 <div className="lg:col-span-2">
                   <div className="mb-space-md">
-                    <img
+                    <Image
                       alt="ISHAALYA Brand Logo"
                       className="h-10 w-auto object-contain filter brightness-0 invert"
+                      height={40}
                       src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw3x7hrF0_Zfuhq_1zB55507Az5Y1Y8FIhRBEBSqcnus10kWJ7MZECnlSUu3K5OZEwODGgG1UsH6Jn_uTrSrQJXhJl55oE0VT9IeYa0qSHX8z49vX71Lbo-0i-D8m7ammKlLCSsb1TTOiqwgWGAzgnBjywwB9WjSCKwMzlkZHlefJ1YwzV18LtN8tJz-ROl5Cmg1WJtRwkWIlOe48C7iDIzOwr1z28oNTOsYgLkeE-DkDH2rm1wrJW"
+                      width={240}
                     />
                     <span className="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-[0.24em] block mt-1">
                       {"Unstitched Atelier"}

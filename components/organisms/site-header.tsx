@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -79,10 +80,12 @@ export function SiteHeader() {
           href={ROUTES.HOME}
           className="flex min-w-0 items-center justify-center gap-2 xl:shrink-0 xl:justify-start xl:gap-space-md"
         >
-          <img
+          <Image
             alt="ISHAALYA Brand Logo"
             className="hidden h-8 w-auto shrink-0 object-contain sm:block"
+            height={40}
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw3x7hrF0_Zfuhq_1zB55507Az5Y1Y8FIhRBEBSqcnus10kWJ7MZECnlSUu3K5OZEwODGgG1UsH6Jn_uTrSrQJXhJl55oE0VT9IeYa0qSHX8z49vX71Lbo-0i-D8m7ammKlLCSsb1TTOiqwgWGAzgnBjywwB9WjSCKwMzlkZHlefJ1YwzV18LtN8tJz-ROl5Cmg1WJtRwkWIlOe48C7iDIzOwr1z28oNTOsYgLkeE-DkDH2rm1wrJW"
+            width={240}
           />
 
           <div className="flex min-w-0 flex-col text-center xl:text-left">
