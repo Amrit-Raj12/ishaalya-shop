@@ -1,7 +1,4 @@
-
-"use client";
-
-import { useState } from "react";
+﻿import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 import type {
@@ -155,7 +152,7 @@ export function CatalogFilters({
         <div className="grid grid-cols-2 gap-3">
           <label className="space-y-2">
             <span className="text-xs text-on-surface-variant">
-              Minimum (₹)
+              Minimum (â‚¹)
             </span>
 
             <input
@@ -173,7 +170,7 @@ export function CatalogFilters({
 
           <label className="space-y-2">
             <span className="text-xs text-on-surface-variant">
-              Maximum (₹)
+              Maximum (â‚¹)
             </span>
 
             <input
@@ -211,7 +208,7 @@ export function CatalogFilters({
       {/* Brand promise */}
       <div className="border border-secondary/20 p-5 text-center">
         <span className="text-2xl text-secondary">
-          ❖
+          â–
         </span>
 
         <h3 className="mt-3 font-serif text-xl text-primary">

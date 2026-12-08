@@ -1,7 +1,4 @@
-
-"use client";
-
-import { ImageIcon } from "lucide-react";
+﻿import { ImageIcon } from "lucide-react";
 
 import { Price } from "@/components/atoms/price";
 

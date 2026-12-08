@@ -1,7 +1,4 @@
-
-"use client";
-
-import {
+﻿import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";

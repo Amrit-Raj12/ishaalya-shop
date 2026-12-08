@@ -2,12 +2,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { productsApi } from "../api/products.api";
 
-export const productKeys = {
-  all: ["products"] as const,
-  lists: () => [...productKeys.all, "list"] as const,
-};
+import { productsApi } from "../api/products.api";
+import { productKeys } from "../lib/product-query-keys";
 
 export function useProducts() {
   return useQuery({

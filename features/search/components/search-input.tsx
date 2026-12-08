@@ -1,7 +1,4 @@
-
-"use client";
-
-import type {
+﻿import type {
   KeyboardEventHandler,
   Ref,
 } from "react";

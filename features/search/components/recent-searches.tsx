@@ -1,7 +1,4 @@
-
-"use client";
-
-import { ArrowUpRight, Clock3 } from "lucide-react";
+﻿import { ArrowUpRight, Clock3 } from "lucide-react";
 
 interface RecentSearchesProps {
   searches: string[];

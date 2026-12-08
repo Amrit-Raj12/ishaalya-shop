@@ -1,7 +1,4 @@
-
-"use client";
-
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 
 import type {
@@ -28,8 +25,8 @@ const sortOptions: {
   { label: "Newest Arrivals", value: "newest" },
   { label: "Price: Low to High", value: "price-asc" },
   { label: "Price: High to Low", value: "price-desc" },
-  { label: "Name: A–Z", value: "name-asc" },
-  { label: "Name: Z–A", value: "name-desc" },
+  { label: "Name: Aâ€“Z", value: "name-asc" },
+  { label: "Name: Zâ€“A", value: "name-desc" },
 ];
 
 export function CatalogToolbar({
@@ -95,7 +92,7 @@ export function CatalogToolbar({
             className="text-sm text-on-surface-variant"
           >
             {total > 0
-              ? `Showing ${start}–${end} of ${total} products`
+              ? `Showing ${start}â€“${end} of ${total} products`
               : "No products found"}
           </p>
         </div>
