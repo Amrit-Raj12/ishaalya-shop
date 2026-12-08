@@ -78,7 +78,7 @@ export function ContentArticle({
           <section
             key={section.id}
             id={section.id}
-            className="scroll-mt-36 space-y-5"
+            className="space-y-5"
           >
             <h3 className="font-serif text-2xl text-primary">
               {section.title}

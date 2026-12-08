@@ -320,3 +320,8 @@
     transform: translateX(200%);
   }
 }
+
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 8rem;
+}

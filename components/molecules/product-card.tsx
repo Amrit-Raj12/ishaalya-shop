@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { IntentLink } from "@/components/navigation/intent-link";
 
 import { Price } from "@/components/atoms/price";
 import { ProductBadge } from "@/components/atoms/product-badge";
@@ -36,7 +36,7 @@ export function ProductCard({
 
   return (
     <article className="group flex flex-col bg-surface-container-lowest p-3 shadow-sm transition-all duration-300 hover:shadow-xl">
-      <Link
+      <IntentLink
         href={productHref}
         aria-label={`View ${product.name}`}
         className="relative block aspect-[3/4] overflow-hidden bg-surface-container"
@@ -53,15 +53,15 @@ export function ProductCard({
         {product.badge && (
           <ProductBadge label={product.badge} />
         )}
-      </Link>
+      </IntentLink>
 
       <div className="flex flex-1 flex-col justify-between pt-3 pb-1">
         <div>
-          <Link href={productHref}>
+          <IntentLink href={productHref}>
             <h3 className="mb-1 font-display text-title-lg text-primary">
               {product.name}
             </h3>
-          </Link>
+          </IntentLink>
 
           {product.description && (
             <p className="mb-2 line-clamp-2 text-body-sm text-on-surface-variant">

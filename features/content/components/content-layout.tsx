@@ -1,6 +1,5 @@
 
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import {
   getContentNavigation,
@@ -10,6 +9,10 @@ import {
 import type {
   ContentCategory,
 } from "../types/content.types";
+
+import {
+  ContentNavigation,
+} from "./content-navigation";
 
 interface ContentLayoutProps {
   category: ContentCategory;
@@ -51,40 +54,30 @@ export function ContentLayout({
 
       {/* Shared content area */}
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-12 md:px-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-16 lg:py-20">
-        {/* Navigation sidebar */}
         <aside>
-          <nav
-            aria-label={`${title} navigation`}
-            className="border border-secondary/20 bg-surface-container-lowest p-6 lg:sticky lg:top-36"
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="space-y-5 border border-secondary/20 p-6 motion-safe:animate-pulse"
+              >
+                <div className="h-8 w-3/4 bg-surface-container-high" />
+
+                {navigation.map((item) => (
+                  <div
+                    key={item.href}
+                    className="h-10 bg-surface-container-high"
+                  />
+                ))}
+              </div>
+            }
           >
-            <Link
-              href={getContentUrl(category)}
-              className="font-serif text-2xl text-primary"
-            >
-              {title}
-            </Link>
-
-            <div className="my-5 h-px bg-secondary/20" />
-
-            <div className="flex flex-col gap-2">
-              {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center justify-between gap-3 px-3 py-3 text-sm text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
-                >
-                  <span>{item.title}</span>
-
-                  <span
-                    aria-hidden="true"
-                    className="text-secondary"
-                  >
-                    →
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </nav>
+            <ContentNavigation
+              title={title}
+              baseHref={getContentUrl(category)}
+              items={navigation}
+            />
+          </Suspense>
         </aside>
 
         {/* Route-specific content */}
