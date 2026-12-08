@@ -1,4 +1,3 @@
-
 export const ROUTES = {
   HOME: "/",
 
@@ -33,11 +32,10 @@ export const ROUTES = {
   CONTACT: "/contact",
   HELP: "/help",
   POLICIES: "/policies",
-} as const;
+} as const
 
 export const dynamicRoutes = {
-  product: (slug: string) =>
-    `${ROUTES.PRODUCTS}/${encodeURIComponent(slug)}`,
+  product: (slug: string) => `${ROUTES.PRODUCTS}/${encodeURIComponent(slug)}`,
 
   collection: (category: string) =>
     `${ROUTES.COLLECTIONS}/${encodeURIComponent(category)}`,
@@ -45,14 +43,30 @@ export const dynamicRoutes = {
   collectionProduct: (category: string, slug: string) =>
     `${ROUTES.COLLECTIONS}/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`,
 
-  order: (orderId: string) =>
-    `${ROUTES.ORDERS}/${encodeURIComponent(orderId)}`,
+  order: (orderId: string) => `${ROUTES.ORDERS}/${encodeURIComponent(orderId)}`,
 
   checkoutSuccess: (orderId: string) =>
     `${ROUTES.CHECKOUT}/success/${encodeURIComponent(orderId)}`,
 
-  policy: (slug: string) =>
-    `${ROUTES.POLICIES}/${encodeURIComponent(slug)}`,
+  policy: (slug: string | string[]) => {
+    const segments = Array.isArray(slug) ? slug : [slug]
+
+    return `${ROUTES.POLICIES}/${segments.map(encodeURIComponent).join("/")}`
+  },
+
+  help: (slug?: string | string[]) => {
+    if (!slug) {
+      return ROUTES.HELP
+    }
+
+    const segments = Array.isArray(slug) ? slug : [slug]
+
+    if (segments.length === 0) {
+      return ROUTES.HELP
+    }
+
+    return `${ROUTES.HELP}/${segments.map(encodeURIComponent).join("/")}`
+  },
 
   search: (query: string) =>
     `${ROUTES.SEARCH}?${new URLSearchParams({
@@ -63,7 +77,6 @@ export const dynamicRoutes = {
     `${ROUTES.LOGIN}?${new URLSearchParams({
       returnTo,
     }).toString()}`,
-} as const;
+} as const
 
-export type StaticRoute =
-  (typeof ROUTES)[keyof typeof ROUTES];
+export type StaticRoute = (typeof ROUTES)[keyof typeof ROUTES]
