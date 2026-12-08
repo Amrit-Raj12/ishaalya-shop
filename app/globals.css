@@ -323,5 +323,12 @@
 
 html {
   scroll-behavior: auto;
-  scroll-padding-top: 8rem;
+  scroll-padding-top: 6.5rem;
+}
+
+/* Tablet and desktop */
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 8rem;
+  }
 }

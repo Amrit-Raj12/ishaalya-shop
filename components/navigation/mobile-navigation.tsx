@@ -1,12 +1,11 @@
+"use client"
 
-"use client";
+import { useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
+import { Menu, X, ArrowRight } from "lucide-react"
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
-
-import { ActiveLink } from "./active-link";
-import { ROUTES } from "@/lib/navigation/routes";
+import { ActiveLink } from "./active-link"
+import { ROUTES } from "@/lib/navigation/routes"
 
 const navigationItems = [
   { label: "Home", href: ROUTES.HOME },
@@ -14,108 +13,86 @@ const navigationItems = [
   { label: "Collections", href: ROUTES.COLLECTIONS },
   { label: "Help Center", href: ROUTES.HELP },
   { label: "Our Policies", href: ROUTES.POLICIES },
-];
+]
 
 export function MobileNavigation() {
-  const pathname = usePathname();
+  const pathname = usePathname()
 
-  return (
-    <MobileNavigationMenu key={pathname} />
-  );
+  return <MobileNavigationMenu key={pathname} />
 }
 
 function MobileNavigationMenu() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
-  const triggerRef =
-    useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
-  const panelRef =
-    useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null)
 
   function closeMenu(restoreFocus = true) {
-    setIsOpen(false);
+    setIsOpen(false)
 
     if (restoreFocus) {
-      triggerRef.current?.focus();
+      triggerRef.current?.focus()
     }
   }
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return
 
-    panelRef.current?.focus();
+    panelRef.current?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
+        setIsOpen(false)
+        triggerRef.current?.focus()
       }
     }
 
     function handlePointerDown(event: PointerEvent) {
-      const target = event.target;
+      const target = event.target
 
-      if (!(target instanceof Node)) return;
+      if (!(target instanceof Node)) return
 
       if (
         !panelRef.current?.contains(target) &&
         !triggerRef.current?.contains(target)
       ) {
-        setIsOpen(false);
+        setIsOpen(false)
       }
     }
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown,
-    );
+    document.addEventListener("keydown", handleKeyDown)
 
-    document.addEventListener(
-      "pointerdown",
-      handlePointerDown,
-    );
+    document.addEventListener("pointerdown", handlePointerDown)
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown,
-      );
+      document.removeEventListener("keydown", handleKeyDown)
 
-      document.removeEventListener(
-        "pointerdown",
-        handlePointerDown,
-      );
-    };
-  }, [isOpen]);
+      document.removeEventListener("pointerdown", handlePointerDown)
+    }
+  }, [isOpen])
 
   return (
     <div className="xl:hidden">
       <button
         ref={triggerRef}
         type="button"
-        aria-label={
-          isOpen
-            ? "Close navigation"
-            : "Open navigation"
-        }
+        aria-label={isOpen ? "Close navigation" : "Open navigation"}
         aria-expanded={isOpen}
-        aria-controls={
-          isOpen ? "mobile-navigation-panel" : undefined
-        }
+        aria-controls={isOpen ? "mobile-navigation-panel" : undefined}
         onClick={() => {
           if (isOpen) {
-            closeMenu();
+            closeMenu()
           } else {
-            setIsOpen(true);
+            setIsOpen(true)
           }
         }}
-        className="flex items-center justify-center text-primary"
+        className="flex size-9 shrink-0 items-center justify-center text-primary transition-colors hover:text-secondary"
       >
         {isOpen ? (
-          <X className="size-6" />
+          <X className="size-5 sm:size-6" />
         ) : (
-          <Menu className="size-6" />
+          <Menu className="size-5 sm:size-6" />
         )}
       </button>
 
@@ -145,11 +122,7 @@ function MobileNavigationMenu() {
                 <ActiveLink
                   key={item.href}
                   href={item.href}
-                  match={
-                    item.href === ROUTES.HOME
-                      ? "exact"
-                      : "prefix"
-                  }
+                  match={item.href === ROUTES.HOME ? "exact" : "prefix"}
                   onClick={() => closeMenu(false)}
                   className="flex items-center justify-between px-3 py-4 text-sm uppercase tracking-widest transition-colors"
                   activeClassName="bg-surface-container-low font-semibold text-primary"
@@ -165,5 +138,5 @@ function MobileNavigationMenu() {
         </div>
       )}
     </div>
-  );
+  )
 }

@@ -1,114 +1,173 @@
-import Link from "next/link"
-import { ROUTES } from "@/lib/navigation/routes"
-import { HeaderSearch } from "@/features/search/components/header-search"
 
-import { Suspense } from "react"
+import Link from "next/link";
+import { Suspense } from "react";
 
-import { HeaderNavigation } from "@/components/navigation/header-navigation"
+import { ROUTES } from "@/lib/navigation/routes";
 
-import { MobileNavigation } from "@/components/navigation/mobile-navigation"
+import {
+  HeaderSearch,
+} from "@/features/search/components/header-search";
+
+import {
+  HeaderNavigation,
+} from "@/components/navigation/header-navigation";
+
+import {
+  MobileNavigation,
+} from "@/components/navigation/mobile-navigation";
 
 export function SiteHeader() {
   return (
-    <header className="fixed top-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(74,14,23,0.06)]">
-      <div className="w-full bg-primary text-on-primary py-space-xs px-margin-mobile lg:px-margin">
-        <div className="max-w-7xl mx-auto flex items-center justify-between text-center">
-          <div className="hidden md:flex items-center gap-space-sm">
-            <span className="font-label-sm text-label-sm tracking-widest text-secondary-container uppercase">
-              {"INR (₹)"}
+    <header className="fixed inset-x-0 top-0 z-50 w-full bg-surface/95 shadow-[0_1px_8px_rgba(74,14,23,0.06)] backdrop-blur-md">
+
+      {/* Announcement Bar */}
+      <div className="w-full bg-primary px-3 py-2 text-on-primary sm:px-5 lg:px-margin">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+
+          {/* Desktop currency information */}
+          <div className="hidden shrink-0 items-center gap-space-sm xl:flex">
+            <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary-container">
+              INR (₹)
             </span>
-            <span className="text-outline-variant font-label-sm text-label-sm">
-              {"•"}
+
+            <span className="text-outline-variant">
+              •
             </span>
-            <span className="font-label-sm text-label-sm text-surface-variant tracking-wider uppercase">
-              {"India Delivery"}
+
+            <span className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant">
+              India Delivery
             </span>
           </div>
-          <p className="flex-1 font-label-sm text-label-sm tracking-widest text-surface uppercase px-space-xs">
-            {
-              "Complimentary Pan-India Express Shipping on Orders Above ₹3,999 | Worldwide Courier Available"
-            }
+
+          {/* Mobile announcement */}
+          <p className="w-full text-center text-[9px] font-medium uppercase leading-4 tracking-[0.06em] sm:hidden">
+            Complimentary Shipping Above ₹3,999
           </p>
-          <div className="flex items-center gap-space-md">
-            <a
-              className="font-label-sm text-label-sm uppercase tracking-widest text-secondary-container hover:text-on-primary transition-colors flex items-center gap-space-xs"
-              href="#"
-            >
-              {"VIP Concierge"}
-            </a>
-          </div>
+
+          {/* Tablet and desktop announcement */}
+          <p className="hidden min-w-0 flex-1 text-center font-label-sm text-[10px] uppercase leading-4 tracking-wider sm:block lg:text-label-sm">
+            Complimentary Pan-India Express Shipping
+            on Orders Above ₹3,999
+            <span className="hidden lg:inline">
+              {" | Worldwide Courier Available"}
+            </span>
+          </p>
+
+          {/* Desktop concierge */}
+          <Link
+            href={ROUTES.HELP}
+            className="hidden shrink-0 whitespace-nowrap font-label-sm text-label-sm uppercase tracking-widest text-secondary-container transition-colors hover:text-on-primary xl:inline-flex"
+          >
+            VIP Concierge
+          </Link>
         </div>
       </div>
-      <div className="h-20 max-w-7xl mx-auto px-margin-mobile lg:px-margin flex items-center justify-between relative border-b border-secondary/20">
+
+      {/* Main Header */}
+      <div className="relative mx-auto grid h-16 w-full max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-secondary/20 px-3 sm:h-20 sm:gap-4 sm:px-6 xl:flex xl:justify-between xl:px-margin">
+
+        {/* Mobile navigation */}
+        <div className="flex shrink-0 items-center xl:hidden">
+          <Suspense fallback={null}>
+            <MobileNavigation />
+          </Suspense>
+        </div>
+
+        {/* Brand */}
         <Link
           aria-label="Ishaalya home"
-          className="flex items-center gap-space-md"
           href={ROUTES.HOME}
+          className="flex min-w-0 items-center justify-center gap-2 xl:shrink-0 xl:justify-start xl:gap-space-md"
         >
           <img
             alt="ISHAALYA Brand Logo"
-            className="h-8 w-auto object-contain"
+            className="hidden h-8 w-auto shrink-0 object-contain sm:block"
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw3x7hrF0_Zfuhq_1zB55507Az5Y1Y8FIhRBEBSqcnus10kWJ7MZECnlSUu3K5OZEwODGgG1UsH6Jn_uTrSrQJXhJl55oE0VT9IeYa0qSHX8z49vX71Lbo-0i-D8m7ammKlLCSsb1TTOiqwgWGAzgnBjywwB9WjSCKwMzlkZHlefJ1YwzV18LtN8tJz-ROl5Cmg1WJtRwkWIlOe48C7iDIzOwr1z28oNTOsYgLkeE-DkDH2rm1wrJW"
           />
-          <div className="flex flex-col text-left">
-            <span className="font-headline-sm text-headline-sm tracking-widest text-primary font-serif uppercase leading-none">
-              {"ISHAALYA"}
+
+          <div className="flex min-w-0 flex-col text-center xl:text-left">
+            <span className="whitespace-nowrap font-serif text-[17px] uppercase leading-none tracking-[0.12em] text-primary min-[375px]:text-xl sm:text-2xl xl:font-headline-sm xl:text-headline-sm xl:tracking-widest">
+              ISHAALYA
             </span>
-            <span className="font-label-sm text-label-sm tracking-[0.24em] text-secondary uppercase mt-0.5">
-              {"Unstitched Atelier"}
+
+            <span className="mt-1 whitespace-nowrap text-[7px] uppercase leading-none tracking-[0.12em] text-secondary min-[375px]:text-[8px] sm:text-[10px] xl:font-label-sm xl:text-label-sm xl:tracking-[0.24em]">
+              Unstitched Atelier
             </span>
           </div>
         </Link>
+
+        {/* Desktop navigation */}
         <Suspense
           fallback={
-            <div aria-hidden="true" className="hidden h-8 w-96 xl:block" />
+            <div
+              aria-hidden="true"
+              className="hidden h-8 w-80 xl:block"
+            />
           }
         >
           <HeaderNavigation />
         </Suspense>
-        <div className="flex items-center gap-space-md">
-          <Suspense fallback={null}>
-            <MobileNavigation />
-          </Suspense>
+
+        {/* Header Actions */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4 xl:gap-space-md">
+
+          {/* Product search */}
           <HeaderSearch />
+
+          {/* Currency selector */}
           <button
-            aria-label="Select Currency"
-            className="hidden sm:flex items-center text-on-surface-variant hover:text-primary transition-colors"
+            aria-label="Select currency"
+            className="hidden items-center justify-center text-on-surface-variant transition-colors hover:text-primary lg:flex"
             type="button"
           >
             <span className="material-symbols-outlined text-[20px]">
-              {"public"}
+              public
             </span>
           </button>
-          <a
-            className="relative text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
-            href="#"
+
+          {/* Wishlist */}
+          <button
+            type="button"
+            aria-label="Wishlist"
+            className="relative flex size-8 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-primary sm:size-9"
           >
-            <span className="material-symbols-outlined text-[20px]">
-              {"favorite"}
+            <span className="material-symbols-outlined text-[20px] sm:text-[24px]">
+              favorite
             </span>
-            <span className="absolute -top-1.5 -right-2 bg-primary text-on-primary font-label-sm text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
-              {"0"}
+
+            <span className="absolute right-0 top-0 flex size-3.5 items-center justify-center rounded-full bg-primary text-[8px] text-on-primary">
+              0
             </span>
-          </a>
-          <a
-            className="relative text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center"
-            href="#"
+          </button>
+
+          {/* Shopping bag */}
+          <button
+            type="button"
+            aria-label="Shopping bag"
+            className="relative flex size-8 shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-primary sm:size-9"
           >
-            <span className="material-symbols-outlined text-[20px]">
-              {"shopping_bag"}
+            <span className="material-symbols-outlined text-[20px] sm:text-[24px]">
+              shopping_bag
             </span>
-            <span className="absolute -top-1.5 -right-2 bg-secondary text-on-secondary font-label-sm text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
-              {"0"}
+
+            <span className="absolute right-0 top-0 flex size-3.5 items-center justify-center rounded-full bg-secondary text-[8px] text-on-secondary">
+              0
             </span>
-          </a>
-          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-on-primary text-[18px]">
-              {"person"}
+          </button>
+
+          {/* Account */}
+          <button
+            type="button"
+            aria-label="My account"
+            className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-primary lg:flex"
+          >
+            <span className="material-symbols-outlined text-[18px] text-on-primary">
+              person
             </span>
-          </div>
+          </button>
+
         </div>
       </div>
     </header>
-  )
+  );
 }
