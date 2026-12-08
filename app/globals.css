@@ -332,3 +332,69 @@ html {
     scroll-padding-top: 8rem;
   }
 }
+
+
+
+/* ========================================
+   Scroll-to-top floating and blinking
+======================================== */
+
+/* Slow bouncing animation */
+@keyframes ishaalya-scroll-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Slow blinking and golden glow */
+@keyframes ishaalya-scroll-blink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 5px 20px rgba(42, 0, 6, 0.2),
+      0 0 15px rgba(231, 201, 143, 0.6);
+  }
+
+  50% {
+    opacity: 0.55;
+    box-shadow:
+      0 5px 10px rgba(42, 0, 6, 0.1),
+      0 0 3px rgba(231, 201, 143, 0.1);
+  }
+}
+
+/* Combine both animations */
+.ishaalya-scroll-bounce {
+  animation:
+    ishaalya-scroll-bounce 2.8s ease-in-out infinite,
+    ishaalya-scroll-blink 3.5s ease-in-out infinite;
+}
+
+/* Pause animations during interaction */
+.ishaalya-scroll-bounce:hover,
+.ishaalya-scroll-bounce:focus-visible,
+.ishaalya-scroll-bounce:active {
+  animation-play-state: paused;
+}
+
+/* Keep button fully visible during interaction */
+.ishaalya-scroll-bounce:hover,
+.ishaalya-scroll-bounce:focus-visible,
+.ishaalya-scroll-bounce:active {
+  opacity: 1 !important;
+}
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ishaalya-scroll-bounce {
+    animation: none;
+    transition: none;
+  }
+}
+

@@ -44,26 +44,48 @@ export function ScrollToTop({
 
     window.scrollTo({
       top: 0,
+      left: 0,
       behavior: reducedMotion
         ? "instant"
         : "smooth",
     });
   }
 
-  if (!isVisible) {
-    return null;
-  }
-
   return (
     <button
       type="button"
       aria-label="Scroll to top"
+      title="Back to top"
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-30 flex size-12 items-center justify-center border border-secondary/50 bg-primary text-secondary shadow-lg transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:bottom-8 md:right-8"
+      tabIndex={isVisible ? 0 : -1}
+      aria-hidden={!isVisible}
+      className={`
+        fixed bottom-6 right-5 z-40
+        flex size-11 items-center justify-center
+        rounded-full
+        border border-secondary/60
+        bg-primary text-secondary
+        shadow-[0_5px_20px_rgba(42,0,6,0.2)]
+        transition-[opacity,scale,background-color]
+        duration-300 ease-in-out
+        hover:bg-primary-container
+        hover:scale-110
+        active:scale-95
+        focus-visible:outline-2
+        focus-visible:outline-offset-4
+        focus-visible:outline-secondary
+        md:bottom-8 md:right-8 md:size-12
+        ${
+          isVisible
+            ? "ishaalya-scroll-bounce opacity-100 scale-100"
+            : "pointer-events-none opacity-0 scale-75"
+        }
+      `}
     >
       <ArrowUp
         aria-hidden="true"
-        className="size-5"
+        strokeWidth={1.8}
+        className="size-5 md:size-6"
       />
     </button>
   );
