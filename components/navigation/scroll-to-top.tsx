@@ -62,6 +62,7 @@ export function ScrollToTop({
       className={`
         fixed bottom-6 right-5 z-40
         flex size-11 items-center justify-center
+        cursor-pointer
         rounded-full
         border border-secondary/60
         bg-primary text-secondary
