@@ -1,3 +1,4 @@
+import type { ApiResponse } from "@/lib/api/api.types";
 
 export interface Category {
   id: string;
@@ -10,8 +11,4 @@ export interface Category {
   updatedAt: string;
 }
 
-export interface CategoriesResponse {
-  success: boolean;
-  message: string;
-  data: Category[];
-}
+export type CategoriesResponse = ApiResponse<Category[]>;
