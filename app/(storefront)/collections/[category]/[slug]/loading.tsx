@@ -5,7 +5,7 @@ import {
 
 export default function CollectionProductLoading() {
   return (
-    <main className="min-h-screen bg-surface">
+    <main className="min-h-screen pt-[6.5rem] sm:pt-[7.5rem]">
       <ProductDetailsSkeleton />
     </main>
   );
