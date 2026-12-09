@@ -1,15 +1,18 @@
 
-"use client";
+import "server-only";
 
 import Link from "next/link";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { isAxiosError } from "axios";
 
-import { useProduct } from "../hooks/use-product";
 import { ProductGallery } from "./product-gallery";
 import { ProductInformation } from "./product-information";
 
-import { RouteError } from "@/components/feedback/route-error";
+import { productsServerApi } from "../api/products.server";
+import type { Product } from "../types/product.types";
+
+import { ApiError } from "@/lib/api/api-error";
+import { SectionError } from "@/components/feedback/section-error";
 
 import {
   ROUTES,
@@ -21,92 +24,40 @@ interface ProductDetailsProps {
   categorySlug?: string;
 }
 
-export function ProductDetails({
+export async function ProductDetails({
   slug,
   categorySlug,
 }: ProductDetailsProps) {
-  const {
-    data: product,
-    isPending,
-    isError,
-    error,
-    refetch,
-  } = useProduct(slug);
+  await connection();
 
-  // Loading state
-  if (isPending) {
-    return (
-      <section
-        role="status"
-        aria-label="Loading product details"
-        aria-busy="true"
-        className="mx-auto w-full max-w-7xl px-margin-mobile py-space-xl lg:px-margin lg:py-space-2xl"
-      >
-        <div className="grid grid-cols-1 items-start gap-y-space-xl lg:grid-cols-12 lg:gap-x-space-2xl">
-          {/* Gallery skeleton */}
-          <div className="lg:col-span-7">
-            <div className="grid grid-cols-1 gap-space-md md:grid-cols-12">
-              <div className="order-2 flex gap-space-sm md:order-1 md:col-span-2 md:flex-col">
-                {Array.from({ length: 4 }).map(
-                  (_, index) => (
-                    <div
-                      key={index}
-                      className="h-20 w-16 shrink-0 rounded bg-surface-container-high motion-safe:animate-pulse md:h-24 md:w-full"
-                    />
-                  ),
-                )}
-              </div>
+  let product: Product;
 
-              <div className="order-1 aspect-[3/4] rounded-lg bg-surface-container-high motion-safe:animate-pulse md:order-2 md:col-span-10" />
-            </div>
-          </div>
+  try {
+    product = await productsServerApi.getBySlug(slug);
+  } catch (error) {
+    // A missing product must render the route's 404 UI.
+    if (
+      error instanceof ApiError &&
+      error.isNotFound
+    ) {
+      notFound();
+    }
 
-          {/* Product information skeleton */}
-          <div className="space-y-space-md lg:col-span-5">
-            <div className="h-4 w-32 rounded bg-surface-container-high motion-safe:animate-pulse" />
-
-            <div className="h-12 w-3/4 rounded bg-surface-container-high motion-safe:animate-pulse" />
-
-            <div className="h-6 w-full rounded bg-surface-container-high motion-safe:animate-pulse" />
-
-            <div className="h-24 rounded bg-surface-container-high motion-safe:animate-pulse" />
-
-            <div className="h-20 rounded bg-surface-container-high motion-safe:animate-pulse" />
-
-            <div className="h-12 rounded bg-surface-container-high motion-safe:animate-pulse" />
-          </div>
-        </div>
-
-        <span className="sr-only">
-          Product information is loading.
-        </span>
-      </section>
+    // Other API failures are recoverable.
+    console.error(
+      "[ProductDetails] Failed to load product:",
+      error
     );
-  }
 
-  // Missing product
-  if (
-    isError &&
-    isAxiosError(error) &&
-    error.response?.status === 404
-  ) {
-    notFound();
-  }
-
-  // Other API errors
-  if (isError && !product) {
     return (
-      <RouteError
+      <SectionError
         title="Unable to unveil this creation"
         description="We couldn't retrieve the product details. Please try again in a moment."
-        reset={() => {
-          void refetch();
-        }}
       />
     );
   }
 
-  // Validate nested category and product relationship
+  // Validate nested category and product relationship.
   if (
     categorySlug &&
     product &&
@@ -115,7 +66,7 @@ export function ProductDetails({
     notFound();
   }
 
-  // Product unavailable
+  // Preserve the existing unavailable product state.
   if (!product || product.status !== "ACTIVE") {
     return (
       <section className="mx-auto max-w-7xl px-margin-mobile py-space-3xl text-center lg:px-margin">
@@ -197,7 +148,7 @@ export function ProductDetails({
 
             <Link
               href={dynamicRoutes.collection(
-                product.category.slug,
+                product.category.slug
               )}
               className="transition-colors hover:text-primary"
             >
@@ -237,18 +188,24 @@ export function ProductDetails({
       {/* Main product stage — Stitch 7:5 layout */}
       <section className="mx-auto w-full max-w-7xl px-margin-mobile py-space-xl lg:px-margin lg:py-space-2xl">
         <div className="grid grid-cols-1 items-start gap-y-space-xl lg:grid-cols-12 lg:gap-x-space-2xl">
-          {/* Left: Editorial product gallery */}
+
+          {/* Left: Interactive editorial gallery */}
           <div className="min-w-0 lg:col-span-7">
             <ProductGallery
+              key={product.id}
               images={product.images}
               productName={product.name}
             />
           </div>
 
-          {/* Right: Product information */}
+          {/* Right: Interactive product information */}
           <div className="min-w-0 lg:col-span-5">
-            <ProductInformation product={product} />
+            <ProductInformation
+              key={product.id}
+              product={product}
+            />
           </div>
+
         </div>
       </section>
 

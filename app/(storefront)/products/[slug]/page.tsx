@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -69,7 +68,7 @@ export default function ProductPage({
   params,
 }: ProductPageProps) {
   return (
-    <main className="min-h-screen bg-surface">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       <Suspense fallback={<ProductDetailsSkeleton />}>
         <ProductPageContent params={params} />
       </Suspense>

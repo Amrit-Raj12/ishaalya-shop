@@ -323,16 +323,29 @@
   }
 }
 
-html {
-  scroll-behavior: auto;
-  scroll-padding-top: 6.5rem;
+/* =========================================================
+   STOREFRONT HEADER OFFSET
+   ========================================================= */
+
+:root {
+  --storefront-header-height: 6.5rem;
 }
 
 /* Tablet and desktop */
 @media (min-width: 640px) {
-  html {
-    scroll-padding-top: 8rem;
+  :root {
+    --storefront-header-height: 8rem;
   }
+}
+
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: var(--storefront-header-height);
+}
+
+/* Reusable fixed header offset */
+.storefront-header-offset {
+  padding-top: var(--storefront-header-height);
 }
 
 
