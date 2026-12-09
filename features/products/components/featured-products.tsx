@@ -1,60 +1,65 @@
 
-"use client";
+import "server-only";
 
-import { useMemo } from "react";
+import { connection } from "next/server";
+
+import { SectionError } from "@/components/feedback/section-error";
 
 import { ProductGrid } from "./product-grid";
-import { useProducts } from "../hooks/use-products";
+import { productsServerApi } from "../api/products.server";
 import { mapProductToCard } from "../lib/product.mapper";
 
-export function FeaturedProducts() {
-  const { data, isPending, isError, refetch } = useProducts();
+import type { Product } from "../types/product.types";
 
-  const products = useMemo(() => {
-    return (data ?? [])
-      .filter(
-        (product) =>
-          product.status === "ACTIVE" &&
-          product.isFeatured
-      )
-      .slice(0, 4)
-      .map(mapProductToCard);
-  }, [data]);
+const DEFAULT_FEATURED_LIMIT = 4;
 
-  if (isPending) {
+interface FeaturedProductsProps {
+  limit?: number;
+}
+
+export async function FeaturedProducts({
+  limit = DEFAULT_FEATURED_LIMIT,
+}: FeaturedProductsProps) {
+  await connection();
+
+  let products: Product[];
+
+  try {
+    products = await productsServerApi.getAll();
+  } catch (error) {
+    console.error(
+      "[FeaturedProducts] Failed to load products:",
+      error
+    );
+
     return (
-      <div
-        className="grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-4"
-        role="status"
-        aria-label="Loading featured products"
-      >
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="aspect-[3/4] animate-pulse bg-surface-container-high"
-          />
-        ))}
-      </div>
+      <SectionError
+        title="Unable to load featured products"
+        description="We could not retrieve our most loved creations at the moment. Please try again."
+      />
     );
   }
 
-  if (isError) {
-    return (
-      <div className="py-12 text-center">
-        <p className="mb-4 text-on-surface-variant">
-          Unable to load products.
-        </p>
+  const featuredProducts = products.filter(
+    (product) =>
+      product.status === "ACTIVE" &&
+      product.isFeatured
+  );
 
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="px-5 py-2 bg-primary text-on-primary"
-        >
-          Try Again
-        </button>
+  const visibleProducts = featuredProducts
+    .slice(0, limit)
+    .map(mapProductToCard);
+
+  return (
+    <>
+      <div className="mb-space-lg flex items-center justify-end gap-2">
+        <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+          Showing {visibleProducts.length} of{" "}
+          {featuredProducts.length} pieces
+        </span>
       </div>
-    );
-  }
 
-  return <ProductGrid products={products} />;
+      <ProductGrid products={visibleProducts} />
+    </>
+  );
 }
