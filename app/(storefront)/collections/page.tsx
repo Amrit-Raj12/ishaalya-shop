@@ -1,12 +1,15 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { ROUTES } from "@/lib/navigation/routes";
 
-import {
-  CollectionsGrid,
-} from "@/features/collections/components/collections-grid";
+import { CollectionsGrid } from
+  "@/features/collections/components/collections-grid";
+
+import { CollectionsGridSkeleton } from
+  "@/features/collections/components/collections-grid-skeleton";
 
 export const metadata: Metadata = {
   title: "Our Collections | ISHAALYA",
@@ -77,12 +80,14 @@ export default function CollectionsPage() {
         </div>
       </section>
 
-      {/* Real backend collections */}
+      {/* Server-rendered collections */}
       <section
         aria-label="Explore collections"
         className="mx-auto max-w-360 px-margin-mobile pb-24 lg:px-margin"
       >
-        <CollectionsGrid />
+        <Suspense fallback={<CollectionsGridSkeleton />}>
+          <CollectionsGrid />
+        </Suspense>
       </section>
 
       {/* Shop all products */}

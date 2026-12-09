@@ -1,62 +1,48 @@
 
-"use client";
+import "server-only";
 
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
 import { ArrowUpRight, Layers3 } from "lucide-react";
 
-import { useCategories } from "@/features/categories/hooks/use-categories";
+import { categoriesServerApi } from
+  "@/features/categories/api/categories.server";
+
+import type { Category } from
+  "@/features/categories/types/category.types";
+
 import { dynamicRoutes } from "@/lib/navigation/routes";
-import { RouteError } from "@/components/feedback/route-error";
 
-export function CollectionsGrid() {
-  const {
-    data: categories,
-    isPending,
-    isError,
-    refetch,
-  } = useCategories();
+import { SectionError } from
+  "@/components/feedback/section-error";
 
-  if (isPending) {
-    return (
-      <div
-        role="status"
-        aria-label="Loading collections"
-        aria-busy="true"
-        className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="space-y-4 motion-safe:animate-pulse"
-          >
-            <div className="aspect-[3/4] bg-surface-container-high" />
+export async function CollectionsGrid() {
+  await connection();
 
-            <div className="h-6 w-3/4 bg-surface-container-high" />
+  let categories: Category[];
 
-            <div className="h-4 w-full bg-surface-container-high" />
-          </div>
-        ))}
-      </div>
+  try {
+    categories = await categoriesServerApi.getAll();
+  } catch (error) {
+    console.error(
+      "[CollectionsGrid] Failed to load collections:",
+      error
     );
-  }
 
-  if (isError && !categories) {
     return (
-      <RouteError
+      <SectionError
         title="Unable to unveil our collections"
         description="Our collections are momentarily unavailable. Please try again."
-        reset={() => {
-          void refetch();
-        }}
       />
     );
   }
 
-  if (!categories?.length) {
+  if (categories.length === 0) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center text-center">
         <Layers3
+          aria-hidden="true"
           className="size-14 text-secondary"
           strokeWidth={1}
         />
@@ -93,6 +79,7 @@ export function CollectionsGrid() {
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-4">
                 <Layers3
+                  aria-hidden="true"
                   className="size-14 text-secondary/50"
                   strokeWidth={1}
                 />
@@ -119,7 +106,10 @@ export function CollectionsGrid() {
 
             {/* Navigation icon */}
             <div className="absolute right-5 top-5 flex size-11 items-center justify-center border border-white/50 bg-white/10 text-white backdrop-blur-md transition-colors group-hover:bg-white group-hover:text-primary">
-              <ArrowUpRight className="size-5" />
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-5"
+              />
             </div>
           </div>
 
@@ -133,7 +123,10 @@ export function CollectionsGrid() {
             <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               Explore Collection
 
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
             </span>
 
             <div className="h-px w-full bg-secondary/20" />
