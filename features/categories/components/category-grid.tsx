@@ -1,48 +1,33 @@
 
-"use client";
+import "server-only";
+
+import { connection } from "next/server";
 
 import { CategoryCard } from "@/components/molecules/category-card";
-import { useCategories } from "../hooks/use-categories";
+import { SectionError } from "@/components/feedback/section-error";
 
-export function CategoryGrid() {
-  const { data, isPending, isError, refetch } = useCategories();
+import { categoriesServerApi } from "../api/categories.server";
+import type { Category } from "../types/category.types";
 
-  if (isPending) {
+export async function CategoryGrid() {
+  await connection();
+
+  let categories: Category[];
+
+  try {
+    categories = await categoriesServerApi.getAll();
+  } catch (error) {
+    console.error("[CategoryGrid] Failed to load categories:", error);
+
     return (
-      <div
-        role="status"
-        aria-label="Loading categories"
-        className="grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div
-            key={index}
-            className="aspect-[3/4] animate-pulse bg-surface-container-high"
-          />
-        ))}
-      </div>
+      <SectionError
+        title="Unable to load categories"
+        description="We could not retrieve our collections at the moment. Please try again."
+      />
     );
   }
 
-  if (isError) {
-    return (
-      <div className="py-12 text-center">
-        <p className="mb-4 text-on-surface-variant">
-          Unable to load categories.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="bg-primary px-5 py-2 text-on-primary"
-        >
-          Try Again
-        </button>
-      </div>
-    );
-  }
-
-  if (!data?.length) {
+  if (categories.length === 0) {
     return (
       <p className="py-12 text-center text-on-surface-variant">
         No categories available.
@@ -52,7 +37,7 @@ export function CategoryGrid() {
 
   return (
     <div className="grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-3">
-      {data.map((category) => (
+      {categories.map((category) => (
         <CategoryCard
           key={category.id}
           category={category}
