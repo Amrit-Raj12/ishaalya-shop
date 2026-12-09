@@ -1,14 +1,12 @@
 
-import {
-  NotFoundView,
-} from "@/components/feedback/not-found-view";
+import { NotFoundView } from "@/components/feedback/not-found-view";
 
 export default function CollectionNotFound() {
   return (
-    <main className="min-h-screen bg-surface pt-28">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       <NotFoundView
         title="A collection lost in time"
-        description="The collection you are looking for is no longer available or may have been moved. Discover more timeless creations from our atelier."
+        description="The collection you are looking for may have moved or is no longer available. Discover our other timeless collections."
       />
     </main>
   );

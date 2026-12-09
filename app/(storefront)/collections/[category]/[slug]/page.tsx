@@ -7,12 +7,12 @@ import {
 } from "@/features/products/components/product-details";
 
 import {
-  ProductDetailsSkeleton,
-} from "@/app/(storefront)/products/[slug]/_components/product-details-skeleton";
+  generateProductMetadata,
+} from "@/features/products/lib/product-metadata";
 
 import {
-  dynamicRoutes,
-} from "@/lib/navigation/routes";
+  ProductDetailsSkeleton,
+} from "@/app/(storefront)/products/[slug]/_components/product-details-skeleton";
 
 interface CollectionProductPageProps {
   params: Promise<{
@@ -21,46 +21,19 @@ interface CollectionProductPageProps {
   }>;
 }
 
-function formatSlug(slug: string) {
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map(
-      (word) =>
-        word.charAt(0).toUpperCase() +
-        word.slice(1),
-    )
-    .join(" ");
-}
-
-// Dynamic metadata
+// Generate metadata using actual backend product data.
 export async function generateMetadata({
   params,
 }: CollectionProductPageProps): Promise<Metadata> {
   const { category, slug } = await params;
 
-  const productName = formatSlug(slug);
-  const categoryName = formatSlug(category);
-
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000";
-
-  return {
-    title: `${productName} | ISHAALYA`,
-
-    description: `Discover ${productName} from our ${categoryName} collection at Ishaalya.`,
-
-    alternates: {
-      canonical: new URL(
-        dynamicRoutes.product(slug),
-        siteUrl,
-      ).toString(),
-    },
-  };
+  return generateProductMetadata({
+    slug,
+    categorySlug: category,
+  });
 }
 
-// Resolve asynchronous route parameters
+// Resolve asynchronous route parameters.
 async function CollectionProductPageContent({
   params,
 }: CollectionProductPageProps) {
@@ -74,12 +47,12 @@ async function CollectionProductPageContent({
   );
 }
 
-// Page entry point
+// Page entry point.
 export default function CollectionProductPage({
   params,
 }: CollectionProductPageProps) {
   return (
-    <main className="min-h-screen pt-[6.5rem] sm:pt-[7.5rem]">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       <Suspense fallback={<ProductDetailsSkeleton />}>
         <CollectionProductPageContent
           params={params}

@@ -17,26 +17,45 @@ import { dynamicRoutes } from "@/lib/navigation/routes";
 import { SectionError } from
   "@/components/feedback/section-error";
 
+  import { ApiError } from "@/lib/api/api-error";
+
 export async function CollectionsGrid() {
   await connection();
 
-  let categories: Category[];
 
-  try {
-    categories = await categoriesServerApi.getAll();
-  } catch (error) {
-    console.error(
-      "[CollectionsGrid] Failed to load collections:",
-      error
-    );
+let categories: Category[];
 
-    return (
-      <SectionError
-        title="Unable to unveil our collections"
-        description="Our collections are momentarily unavailable. Please try again."
-      />
-    );
+try {
+  categories = await categoriesServerApi.getAll();
+} catch (error) {
+  // Unexpected exceptions must reach the route boundary.
+  if (!(error instanceof ApiError)) {
+    throw error;
   }
+
+  // Configuration errors require developer intervention.
+  if (error.code === "CONFIGURATION_ERROR") {
+    throw error;
+  }
+
+  // Handle expected API failures locally.
+  console.error(
+    "[CollectionsGrid] Failed to load collections:",
+    {
+      code: error.code,
+      status: error.status,
+      endpoint: error.endpoint,
+    }
+  );
+
+  return (
+    <SectionError
+      title="Unable to unveil our collections"
+      description="Our collections are momentarily unavailable. Please try again."
+    />
+  );
+}
+
 
   if (categories.length === 0) {
     return (

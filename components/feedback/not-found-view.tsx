@@ -62,7 +62,7 @@ export function NotFoundView({
           </Link>
 
           <Link
-            href={`${ROUTES.HOME}#collection`}
+            href={ROUTES.COLLECTIONS}
             className="group inline-flex min-h-12 items-center justify-center gap-3 border border-[#B89454]/60 px-8 py-4 text-xs uppercase tracking-[0.2em] text-[#2A0006] transition-colors hover:bg-[#E7C98F]/20"
           >
             Explore Collection

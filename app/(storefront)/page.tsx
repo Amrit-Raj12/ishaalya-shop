@@ -12,7 +12,7 @@ import { BrandPromiseSection } from "@/features/home/components/brand-promise-se
 
 export default function HomePage() {
   return (
-    <main className="w-full pt-28 bg-surface">
+    <main className="storefront-header-offset w-full bg-surface">
       <div className="flex flex-col w-full">
         <HeroSection />
         <OccasionSection />

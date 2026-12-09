@@ -103,34 +103,50 @@ export async function generateProductMetadata({
   // Keep metadata request-time with Cache Components.
   await connection();
 
-  let product: Product;
 
-  try {
-    product = await productsServerApi.getBySlug(slug);
-  } catch (error) {
-    if (
-      error instanceof ApiError &&
-      error.isNotFound
-    ) {
-      return getUnavailableMetadata(
-        "Product Not Found",
-        "The requested creation could not be found."
-      );
-    }
+let product: Product;
 
-    console.error(
-      "[ProductMetadata] Failed to load product:",
-      error
-    );
-
-    // Do not mark valid products as permanently unavailable
-    // because of a temporary backend failure.
-    return {
-      title: `Product Details | ${BRAND_NAME}`,
-      description:
-        "Explore the curated collections at ISHAALYA.",
-    };
+try {
+  product = await productsServerApi.getBySlug(slug);
+} catch (error) {
+  // Preserve unexpected programming exceptions.
+  if (!(error instanceof ApiError)) {
+    throw error;
   }
+
+  // Missing product.
+  if (error.isNotFound) {
+    return getUnavailableMetadata(
+      "Product Not Found",
+      "The requested creation could not be found."
+    );
+  }
+
+  // Invalid server configuration.
+  if (error.code === "CONFIGURATION_ERROR") {
+    throw error;
+  }
+
+  // Expected API failures.
+  console.error(
+    "[ProductMetadata] Failed to load product:",
+    {
+      slug,
+      categorySlug,
+      code: error.code,
+      status: error.status,
+    }
+  );
+
+  // Temporary backend failures must not mark
+  // valid products as permanently unavailable.
+  return {
+    title: `Product Details | ${BRAND_NAME}`,
+    description:
+      "Explore the curated collections at ISHAALYA.",
+  };
+}
+
 
   if (!product) {
     return getUnavailableMetadata(

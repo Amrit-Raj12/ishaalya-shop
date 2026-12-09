@@ -4,6 +4,7 @@ import "server-only";
 import { connection } from "next/server";
 
 import { SectionError } from "@/components/feedback/section-error";
+import { ApiError } from "@/lib/api/api-error";
 
 import { ProductGrid } from "./product-grid";
 import { productsServerApi } from "../api/products.server";
@@ -27,9 +28,24 @@ export async function FeaturedProducts({
   try {
     products = await productsServerApi.getAll();
   } catch (error) {
+    // Unexpected exceptions must reach the route boundary.
+    if (!(error instanceof ApiError)) {
+      throw error;
+    }
+
+    // Configuration errors require developer intervention.
+    if (error.code === "CONFIGURATION_ERROR") {
+      throw error;
+    }
+
+    // Handle expected API failures locally.
     console.error(
       "[FeaturedProducts] Failed to load products:",
-      error
+      {
+        code: error.code,
+        status: error.status,
+        endpoint: error.endpoint,
+      }
     );
 
     return (

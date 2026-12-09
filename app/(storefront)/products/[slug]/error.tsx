@@ -21,7 +21,7 @@ export default function ProductError({
   }, [error]);
 
   return (
-    <main className="min-h-screen bg-surface pt-28">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       <RouteError
         title="Unable to unveil this creation"
         description="We encountered a problem while loading this product. Please try again in a moment."

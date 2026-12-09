@@ -192,19 +192,23 @@ async function serverRequest<T>(
 
     return payload.data as T;
   } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
+  // Preserve errors already classified by the API client.
+  if (error instanceof ApiError) {
+    throw error;
+  }
 
-    if (signal.aborted) {
-      throw new ApiError({
-        message: "The API request timed out.",
-        code: "TIMEOUT",
-        endpoint,
-        cause: error,
-      });
-    }
+  // Handle request timeout.
+  if (signal.aborted) {
+    throw new ApiError({
+      message: "The API request timed out.",
+      code: "TIMEOUT",
+      endpoint,
+      cause: error,
+    });
+  }
 
+  // Handle native fetch network failures.
+  if (error instanceof TypeError) {
     throw new ApiError({
       message: "Unable to connect to the backend API.",
       code: "NETWORK_ERROR",
@@ -212,6 +216,10 @@ async function serverRequest<T>(
       cause: error,
     });
   }
+
+  // Allow unexpected exceptions to propagate.
+  throw error;
+}
 }
 
 export const serverApi = {

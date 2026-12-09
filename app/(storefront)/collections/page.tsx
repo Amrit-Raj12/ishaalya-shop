@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function CollectionsPage() {
   return (
-    <main className="min-h-screen bg-surface pt-28">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       {/* Breadcrumb */}
       <div className="mx-auto max-w-7xl px-margin-mobile py-6 lg:px-margin">
         <nav

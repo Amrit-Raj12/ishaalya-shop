@@ -56,7 +56,7 @@ export default function CollectionPage({
   params,
 }: CollectionPageProps) {
   return (
-    <main className="min-h-screen bg-surface pt-28">
+    <main className="storefront-header-offset min-h-screen bg-surface">
       <Suspense fallback={<CollectionSkeleton />}>
         <CollectionPageContent params={params} />
       </Suspense>

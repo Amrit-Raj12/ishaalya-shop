@@ -40,28 +40,36 @@ export function CollectionDetails({
     refetch,
   } = useCategory(slug);
 
-  // Loading state
-  if (isPending) {
-    return <CollectionSkeleton />;
-  }
 
-  // API failure
-  if (isError && !category) {
-    return (
-      <RouteError
-        title="Unable to unveil this collection"
-        description="We couldn't retrieve the collection details. Please try again."
-        reset={() => {
-          void refetch();
-        }}
-      />
-    );
-  }
+// Loading state
+if (isPending) {
+  return <CollectionSkeleton />;
+}
 
-  // Invalid or inactive category
-  if (isNotFound || !category) {
-    notFound();
-  }
+// Missing or invalid category takes priority
+// over generic API errors.
+if (isNotFound) {
+  notFound();
+}
+
+// Recoverable API failure.
+if (isError && !category) {
+  return (
+    <RouteError
+      title="Unable to unveil this collection"
+      description="We couldn't retrieve the collection details. Please try again."
+      reset={() => {
+        void refetch();
+      }}
+    />
+  );
+}
+
+// No available category after a successful lookup.
+if (!category) {
+  notFound();
+}
+
 
   return (
     <div className="w-full bg-surface">
