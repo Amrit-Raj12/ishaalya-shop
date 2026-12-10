@@ -12,10 +12,9 @@ import { CACHE_TAGS } from "@/lib/cache/cache-tags";
 import type { Product } from "../types/product.types";
 
 /**
- * Fetch and cache the public product catalogue.
+ * Persistent cache for the public product catalogue.
  *
- * The cached result can be reused across server requests
- * according to the product catalogue cache profile.
+ * Phase 4.5.3
  */
 async function getCachedProducts(): Promise<Product[]> {
   "use cache";
@@ -26,22 +25,40 @@ async function getCachedProducts(): Promise<Product[]> {
     CACHE_TAGS.products,
     CACHE_TAGS.featuredProducts
   );
-  
 
   return serverApi.get<Product[]>("/products");
 }
 
 /**
- * Request-level memoization for individual products.
+ * Persistent cache for an individual product.
  *
- * Persistent product details caching will be
- * implemented during Phase 4.5.4.
+ * Each product slug receives its own cache entry.
+ *
+ * Phase 4.5.4
+ */
+async function getCachedProductBySlug(
+  slug: string
+): Promise<Product> {
+  "use cache";
+
+  cacheLife(CACHE_PROFILES.PRODUCT_DETAILS);
+
+  cacheTag(CACHE_TAGS.product(slug));
+
+  return serverApi.get<Product>(
+    `/products/${encodeURIComponent(slug)}`
+  );
+}
+
+/**
+ * Request-level memoization.
+ *
+ * Shares the product lookup between metadata generation
+ * and product details during server rendering.
  */
 const getProductBySlug = cache(
   async (slug: string): Promise<Product> => {
-    return serverApi.get<Product>(
-      `/products/${encodeURIComponent(slug)}`
-    );
+    return getCachedProductBySlug(slug);
   }
 );
 
