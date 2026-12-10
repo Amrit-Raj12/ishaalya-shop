@@ -13,8 +13,6 @@ import type { Product } from "../types/product.types";
 
 /**
  * Persistent cache for the public product catalogue.
- *
- * Phase 4.5.3
  */
 async function getCachedProducts(): Promise<Product[]> {
   "use cache";
@@ -30,11 +28,13 @@ async function getCachedProducts(): Promise<Product[]> {
 }
 
 /**
- * Persistent cache for an individual product.
+ * Persistent cache for individual product details.
  *
- * Each product slug receives its own cache entry.
+ * Each product is associated with:
  *
- * Phase 4.5.4
+ * 1. Its individual product tag.
+ * 2. The shared product details tag.
+ * 3. Its category dependency tag.
  */
 async function getCachedProductBySlug(
   slug: string
@@ -43,18 +43,30 @@ async function getCachedProductBySlug(
 
   cacheLife(CACHE_PROFILES.PRODUCT_DETAILS);
 
-  cacheTag(CACHE_TAGS.product(slug));
+  cacheTag(
+    CACHE_TAGS.product(slug),
+    CACHE_TAGS.productDetails
+  );
 
-  return serverApi.get<Product>(
+  const product = await serverApi.get<Product>(
     `/products/${encodeURIComponent(slug)}`
   );
+
+  // Register the category dependency after fetching.
+  if (product?.category?.slug) {
+    cacheTag(
+      CACHE_TAGS.categoryProducts(
+        product.category.slug
+      )
+    );
+  }
+
+  return product;
 }
 
 /**
- * Request-level memoization.
- *
- * Shares the product lookup between metadata generation
- * and product details during server rendering.
+ * Request-level memoization shared by product
+ * details and metadata generation.
  */
 const getProductBySlug = cache(
   async (slug: string): Promise<Product> => {
