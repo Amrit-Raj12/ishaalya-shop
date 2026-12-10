@@ -1,14 +1,20 @@
 
 import type { NextConfig } from "next";
 
+import { CACHE_LIFE } from "./lib/cache/cache-profiles";
+
 const nextConfig: NextConfig = {
   // Existing Next.js configuration
   experimental: {
     agentFeedback: true,
   },
 
+  // Next.js Cache Components
   cacheComponents: true,
   partialPrefetching: true,
+
+  // Phase 4.5: Centralized cache lifetime profiles
+  cacheLife: CACHE_LIFE,
 
   // Turbopack configuration
   turbopack: {
@@ -25,7 +31,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "pub-a5dc40bcb8ca49889a5f35052b897b43.r2.dev",
+        hostname:
+          "pub-a5dc40bcb8ca49889a5f35052b897b43.r2.dev",
         pathname: "/dev/**",
       },
       {
