@@ -6,10 +6,41 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { serverApi } from "@/lib/api/server";
 
+import {
+  ApiError,
+  type ApiErrorCode,
+} from "@/lib/api/api-error";
+
 import { CACHE_PROFILES } from "@/lib/cache/cache-profiles";
 import { CACHE_TAGS } from "@/lib/cache/cache-tags";
 
 import type { Product } from "../types/product.types";
+
+/**
+ * Serializable representation of an expected API error.
+ *
+ * Custom Error instances should not be relied upon
+ * across the persistent cache boundary.
+ */
+interface SerializedProductApiError {
+  message: string;
+  status: number;
+  code: ApiErrorCode;
+  endpoint?: string;
+}
+
+/**
+ * Discriminated union for cached product lookups.
+ */
+type ProductLookupResult =
+  | {
+      success: true;
+      product: Product;
+    }
+  | {
+      success: false;
+      error: SerializedProductApiError;
+    };
 
 /**
  * Persistent cache for the public product catalogue.
@@ -30,47 +61,91 @@ async function getCachedProducts(): Promise<Product[]> {
 /**
  * Persistent cache for individual product details.
  *
- * Each product is associated with:
- *
- * 1. Its individual product tag.
- * 2. The shared product details tag.
- * 3. Its category dependency tag.
+ * Successful responses use the normal product profile.
+ * Expected API failures use a short cache lifetime.
  */
 async function getCachedProductBySlug(
   slug: string
-): Promise<Product> {
+): Promise<ProductLookupResult> {
   "use cache";
-
-  cacheLife(CACHE_PROFILES.PRODUCT_DETAILS);
 
   cacheTag(
     CACHE_TAGS.product(slug),
     CACHE_TAGS.productDetails
   );
 
-  const product = await serverApi.get<Product>(
-    `/products/${encodeURIComponent(slug)}`
-  );
+  const endpoint =
+    `/products/${encodeURIComponent(slug)}`;
 
-  // Register the category dependency after fetching.
-  if (product?.category?.slug) {
-    cacheTag(
-      CACHE_TAGS.categoryProducts(
-        product.category.slug
-      )
-    );
+  try {
+    const product =
+      await serverApi.get<Product>(endpoint);
+
+    // Apply the normal cache profile to successful results.
+    cacheLife(CACHE_PROFILES.PRODUCT_DETAILS);
+
+    // Preserve the existing category dependency tag.
+    if (product?.category?.slug) {
+      cacheTag(
+        CACHE_TAGS.categoryProducts(
+          product.category.slug
+        )
+      );
+    }
+
+    return {
+      success: true,
+      product,
+    };
+  } catch (error) {
+    // Unexpected exceptions must not be converted
+    // into expected API failures.
+    if (!(error instanceof ApiError)) {
+      throw error;
+    }
+
+    // Do not retain failed API responses for the
+    // normal five-minute product cache lifetime.
+    cacheLife({
+      stale: 0,
+      revalidate: 1,
+      expire: 2,
+    });
+
+    return {
+      success: false,
+      error: {
+        message: error.message,
+        status: error.status,
+        code: error.code,
+        endpoint: error.endpoint ?? endpoint,
+      },
+    };
   }
-
-  return product;
 }
 
 /**
  * Request-level memoization shared by product
  * details and metadata generation.
+ *
+ * Reconstruct ApiError outside the persistent
+ * cache boundary to preserve its class identity.
  */
 const getProductBySlug = cache(
   async (slug: string): Promise<Product> => {
-    return getCachedProductBySlug(slug);
+    const result =
+      await getCachedProductBySlug(slug);
+
+    if (!result.success) {
+      throw new ApiError({
+        message: result.error.message,
+        status: result.error.status,
+        code: result.error.code,
+        endpoint: result.error.endpoint,
+      });
+    }
+
+    return result.product;
   }
 );
 
